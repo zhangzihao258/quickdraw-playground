@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f6ee">
+  <title>再等一笔？ · Quick Draw 345</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./recognizer.js"></script>
+  <script defer src="./heads.js"></script>
+  <script defer src="./engine.js"></script>
+  <script defer src="./ui.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">
+    <symbol id="icon-undo" viewBox="0 0 24 24"><path d="m9 5-6 5 6 5M4 10h10a6 6 0 0 1 0 12h-2" transform="translate(0 -1)"/></symbol>
+    <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1.5 15h11L19 6M10 10v7m4-7v7"/></symbol>
+    <symbol id="icon-tick" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="icon-next" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+    <symbol id="icon-random" viewBox="0 0 24 24"><rect width="16" height="16" x="4" y="4" rx="4" transform="rotate(14 12 12)"/><path d="M9 8h.1M12 12h.1m2.9 4h.1" stroke-width="3"/></symbol>
+    <symbol id="icon-pencil" viewBox="0 0 24 24"><path d="M3 21l5-1 13-13a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16l-1 5ZM14 6l4 4M4 16l4 4"/></symbol>
+  </svg>
+  <main>
+    <header>
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 52 49" aria-hidden="true"><path fill="#ffd653" d="M1 27C0 9 7 3 26 2c19-1 24 5 24 24S38 46 26 47 0 45 1 27Z"/><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 31c4-10 12-24 13-15 1 5-5 20-2 19 4-2 12-24 14-19 2 5-5 19-2 18 3 0 8-8 9-10"/></g></svg>
+        <h1>再等一笔<span>？</span></h1>
+        <span class="subbrand">Quick Draw <b>345</b></span>
+      </div>
+      <div class="right-head"><span class="course">CS182</span><span class="privacy">本机运行，不上传笔画</span><span id="state" role="status" data-tone="busy">正在启动</span></div>
+    </header>
+    <div id="notice" class="notice" role="alert" hidden><span id="message"></span><button id="retry" hidden>重新加载</button></div>
+    <section class="settings" aria-label="实验设置">
+      <label>识别模型<select id="model" disabled><option>加载中…</option></select></label>
+      <label>早停策略<select id="strategy" disabled><option>加载中…</option></select></label>
+      <label>观察预算<select id="budget" disabled><option>加载中…</option></select></label>
+      <label>绘制模式<select id="mode" disabled><option value="">自由绘制</option></select></label>
+    </section>
+    <div class="stage">
+      <section class="card sketch">
+        <div class="panel-title">
+          <h2><svg class="icon" aria-hidden="true"><use href="#icon-pencil"/></svg>手绘画板</h2>
+          <button id="example" class="plain" disabled><svg class="icon"><use href="#icon-random"/></svg>试个示例</button>
+        </div>
+        <div class="pad">
+          <canvas id="pad" aria-label="在此绘制图形，每次抬笔后更新 AI 预测"></canvas>
+          <div class="empty" id="empty">
+            <svg class="doodle" viewBox="0 0 192 94" aria-hidden="true">
+              <g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 72c26-23 50-14 46 2-4 11-24 9-16-5C52 45 78 43 79 61c1 10-11 17-16 10-9-15 18-35 39-19 6 4 14 7 21 3" stroke-dasharray="5 6" stroke="#009178"/>
+                <path fill="#ffda59" d="m122 56 7-21 30-31q5-4 13 3 9 7 4 14l-33 30Z"/>
+                <path d="m153 10 17 17m-41 8q11 2 14 16m-7-10 25-25"/>
+                <path fill="currentColor" d="m122 56 3-10 7 8Z"/>
+                <path d="m158 55 11 5m-20 6 4 11m-16-9-2 9" stroke="#009178"/>
+              </g>
+            </svg>
+            <strong>画点什么，让 AI 猜猜</strong>
+            <span>每次抬笔，AI 都会更新猜测</span>
+          </div>
+          <button id="live" class="return" hidden>返回最新一笔<svg class="icon"><use href="#icon-next"/></svg></button>
+        </div>
+        <div class="actions">
+          <button id="undo" disabled><svg class="icon"><use href="#icon-undo"/></svg>撤销</button>
+          <button id="clear" disabled><svg class="icon"><use href="#icon-trash"/></svg>清空</button>
+          <button id="finish" class="primary" disabled><svg class="icon"><use href="#icon-tick"/></svg><span id="finishText">完成绘制</span></button>
+        </div>
+      </section>
+      <section class="card results">
+        <div class="panel-title">
+          <h2 id="resultTitle">AI 的实时猜测</h2>
+          <span id="seen">已观察 0 笔</span>
+        </div>
+        <ol id="scores" aria-label="概率最高的五个类别"></ol>
+        <div class="verdict" id="verdict" aria-live="polite">
+          <span class="beacon" aria-hidden="true"></span>
+          <div><div id="decision">等待第一笔</div><div id="explain">AI 会判断是否值得再等一笔</div></div>
+        </div>
+      </section>
+    </div>
+    <section class="card history">
+      <div class="panel-title"><h2>逐笔预测记录</h2><span id="historyTip">抬笔后自动记录</span></div>
+      <div class="timeline" id="timeline"></div>
+      <div id="emptyHistory">在画板上画第一笔，或点击「试个示例」</div>
+    </section>
+    <footer>交卷后可以继续画，AI 会保留第一次交卷的答案。切换策略可回放同一幅画。</footer>
+  </main>
+  <noscript>请启用 JavaScript 后重新打开本页。</noscript>
+</body>
+</html>
