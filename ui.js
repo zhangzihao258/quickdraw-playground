@@ -48,6 +48,10 @@
     const budgets = selection(strategy, choices).budgets || [];
     options(budget, budgets.length ? budgets : [{id:'',label:'默认'}], first ? 'k3' : budget.value || 'k3');
     model.title = model.selectedOptions[0].text;
+    const note = strategy.value==='Fixed' ? '画到指定笔数时交卷。' :
+      budget.value==='raw80' ? '预算对齐固定置信度 80% 在验证集上的平均观察笔数。' :
+      '平均 k 是验证集上的观察预算，每幅画的交卷笔数可以不同。';
+    document.querySelector('footer').textContent = note+'交卷后可继续画，AI 会保留第一次交卷的答案。';
   }
 
   function paint(canvas, paths, preview=false) {
@@ -160,7 +164,10 @@
       content.append(item);
     });
     timeline.replaceChildren(content);
-    if (follow && view<0) timeline.scrollLeft = timeline.scrollWidth;
+    if (follow && view<0) {
+      const locked = mode.value && lock>=0 && timeline.children[lock];
+      timeline.scrollLeft = locked ? Math.max(0,locked.offsetLeft-timeline.firstChild.offsetLeft-(timeline.clientWidth-locked.offsetWidth)/2) : timeline.scrollWidth;
+    }
   }
   function render(follow=false) {
     repaint(); updateButtons(); renderGuess(); history(follow);

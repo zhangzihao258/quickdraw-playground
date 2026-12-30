@@ -87,6 +87,11 @@ h2 .icon{width:21px;height:21px;color:var(--green);stroke-width:2}
 .moment[aria-pressed=true]{border-color:var(--green);box-shadow:inset 0 0 0 1px var(--green)}
 .moment:focus-visible{outline-offset:-3px}
 footer{text-align:center;padding:13px 0 3px;font-size:13px}
+@media(min-width:1100px){
+  .moment{flex-basis:calc((100% - 60px)/6);grid-template-columns:44px minmax(0,1fr);padding:9px 7px;column-gap:6px}
+  .moment canvas{width:44px;height:44px}
+  .moment strong{font-size:14px}
+}
 @media (max-height:780px) and (min-width:821px){
   .panel-title{min-height:47px}.sketch,.results{padding:0 18px 14px}.settings{margin:10px 0 13px}
   .settings select{height:38px;margin-top:3px}.stage{gap:14px}.actions{margin-top:11px}

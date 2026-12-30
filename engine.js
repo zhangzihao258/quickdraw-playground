@@ -20,7 +20,7 @@
     Causal_Transformer:'Causal Transformer', Causal_GRU_2step:'Causal GRU · 两步'
   };
   const models = ['ga','combo'].map(id=>({
-    id, label:'Coord Transformer · '+(id==='ga'?'G+A':'Combo'),
+    id, label:(id==='ga'?'G+A':'Combo')+' · Coord Transformer',
     strategies:Object.keys(labels).filter(k=>id==='ga'||!['Meta8','Meta6','Equal8'].includes(k)).map(k=>({
       id:k, label:labels[k], budgets:['k3','k2','k5','raw80']
         .filter(b=>!(k==='Fixed'&&b==='raw80'||['Meta8','Meta6','Equal8'].includes(k)&&b==='k5'))
@@ -145,7 +145,7 @@
     {label:'笑脸',strokes:[arc(126,126,98,97),[[89,91],[90,109]],[[159,90],[159,107]],arc(125,141,59,40,0.1,3.01)]},
     {label:'房子',strokes:[[[43,113],[47,218],[208,216],[208,114],[43,113]],[[29,114],[125,30],[220,115]],
       [[104,216],[104,157],[142,157],[143,217]],[[64,132],[64,160],[87,159],[86,133],[64,132]]]},
-    {label:'太阳',strokes:[arc(128,127,55),...Array.from({length:10},(_,i)=>[72,108].map(r=>[128+r*Math.cos(.628*i),127+r*Math.sin(.628*i)]))]}
+    {label:'太阳',strokes:[arc(128,127,55),...Array.from({length:10},(_,i)=>[72,108].map(r=>[128+r*Math.cos(.25+.628*i),127+r*Math.sin(.25+.628*i)]))]}
   ];
   window.QuickDrawEngine={async load(progress=()=>{}){
     progress('正在加载模型');
