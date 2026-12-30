@@ -9,7 +9,7 @@ permissions:
   id-token: write
 jobs:
   publish:
-    runs-on: ubuntu-24.04
+    runs-on: windows-latest
     timeout-minutes: 10
     environment:
       name: github-pages
@@ -20,6 +20,7 @@ jobs:
           persist-credentials: false
       - uses: actions/configure-pages@v5
       - name: Collect static files
+        shell: bash
         run: |
           mkdir -p _site/assets
           cp .nojekyll index.html styles.css recognizer.js heads.js engine.js ui.js _site/
