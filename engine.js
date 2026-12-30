@@ -24,7 +24,7 @@
     strategies:Object.keys(labels).filter(k=>id==='ga'||!['Meta8','Meta6','Equal8'].includes(k)).map(k=>({
       id:k, label:labels[k], budgets:['k3','k2','k5','raw80']
         .filter(b=>!(k==='Fixed'&&b==='raw80'||['Meta8','Meta6','Equal8'].includes(k)&&b==='k5'))
-        .map(b=>({id:b,label:b==='raw80'?'80% 置信度同预算':(k==='Fixed'?'固定 ':'平均 ')+'k = '+b.slice(1)}))
+        .map(b=>({id:b,label:b==='raw80'?'80% 置信度同预算':(k==='Fixed'?'固定 ':'对齐 ')+'k = '+b.slice(1)}))
     }))
   }));
   // Prune redundant pointer samples, independently for each finished stroke.

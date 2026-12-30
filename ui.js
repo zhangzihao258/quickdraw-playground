@@ -48,9 +48,11 @@
     const budgets = selection(strategy, choices).budgets || [];
     options(budget, budgets.length ? budgets : [{id:'',label:'默认'}], first ? 'k3' : budget.value || 'k3');
     model.title = model.selectedOptions[0].text;
+    const k=budget.value.slice(1);
+    const cost={k2:'1.85',k3:'2.56',k5:'3.56',raw80:model.value==='ga'?'3.55':'3.50'}[budget.value];
+    const reference=budget.value==='raw80'?'置信度达到 80% 就交卷':'最多看 '+k+' 笔';
     const note = strategy.value==='Fixed' ? '画到指定笔数时交卷。' :
-      budget.value==='raw80' ? '预算对齐固定置信度 80% 在验证集上的平均观察笔数。' :
-      '平均 k 是验证集上的观察预算，每幅画的交卷笔数可以不同。';
+      '按「'+reference+'」在校准集上的平均用量设定预算（约 '+cost+' 笔），单幅画可多看或少看。';
     document.querySelector('footer').textContent = note+'交卷后可继续画，AI 会保留第一次交卷的答案。';
   }
 
