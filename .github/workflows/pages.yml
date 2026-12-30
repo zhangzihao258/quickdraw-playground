@@ -1,0 +1,31 @@
+name: Publish Quick Draw
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Collect static files
+        run: |
+          mkdir -p _site/assets
+          cp .nojekyll index.html styles.css recognizer.js heads.js engine.js ui.js _site/
+          cp assets/{coord,heads,history}_{ga,combo}.bin assets/policy_{ga,combo}.json _site/assets/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4
